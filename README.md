@@ -1,40 +1,32 @@
 # n8n-audit
 
-Scored health reports for exported n8n workflows.
+[![CI](https://github.com/lorenzespinosa/n8n-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzespinosa/n8n-audit/actions/workflows/ci.yml)
 
-Give it a workflow JSON file or a folder. It scores each workflow from 0 to 100 across five categories and prints a report with findings and one-line fixes, worst workflow first.
+**Score every exported n8n workflow from 0 to 100 and see what to fix first.**
 
-n8n-lint (same author) blocks bad patterns in CI. n8n-audit tells a human where a workflow stands. The two tools pair: lint the pull request, audit the whole collection.
+**Why it exists:** a folder of workflow exports says little about which ones are fragile. n8n-audit reads them all and ranks them worst first, so a team knows where missing error handling, plaintext secrets, or dead nodes sit before something breaks.
 
-Zero runtime dependencies. Node.js standard library only.
+Give it a workflow JSON file or a folder. It scores each workflow across five categories (error handling, credential hygiene, naming, complexity, hygiene) and prints a report with findings and one-line fixes. Markdown, HTML, or JSON. Zero runtime dependencies, Node.js standard library only, no network access, no n8n instance needed.
 
-## Install
+## Quick start
 
-Run it once with npx:
+Needs Node.js 24 or newer and git.
+
+```bash
+git clone https://github.com/lorenzespinosa/n8n-audit.git
+cd n8n-audit
+node bin/n8n-audit.js test/fixtures
+```
+
+To audit your own exports without cloning:
 
 ```bash
 npx github:lorenzespinosa/n8n-audit workflows/
 ```
 
-Or install from a clone:
+Install from GitHub as shown. The `n8n-audit` name on the npm registry belongs to an unrelated package.
 
-```bash
-git clone https://github.com/lorenzespinosa/n8n-audit.git
-cd n8n-audit
-npm install -g .
-```
-
-## Quick start
-
-```bash
-n8n-audit workflows/                     # markdown report to stdout
-n8n-audit order-flow.json                # one file
-n8n-audit workflows/ --format html > report.html
-n8n-audit workflows/ --format json > report.json
-n8n-audit workflows/ --min-score 85      # stricter gate
-```
-
-Sample output on the test fixtures:
+Sample output of the Quick start command (first lines; exit code `1` because one fixture scores below the default min score of 70):
 
 ```
 # n8n-audit report
@@ -49,8 +41,33 @@ Scanned 12 JSON files. Audited 10 workflows, skipped 2. Min score 70, 1 below.
 | 80 | Payments settle without a net | 03-no-error-handling.json | 0 | 20 | 20 | 20 | 20 |
 | 88 | Kitchen sink hygiene | 07-hygiene-issues.json | 16 | 20 | 20 | 20 | 12 |
 | 90 | Heavy nightly batch | 06-heavy-pipeline.json | 20 | 20 | 20 | 10 | 20 |
+| 90 | Support tickets digest | 08-partial-webhook-api.json | 15 | 20 | 15 | 20 | 20 |
+| 96 | Empty shell | 09-empty-workflow.json | 16 | 20 | 20 | 20 | 20 |
+| 100 | CRM nightly sync | 01-clean-crm-sync.json | 20 | 20 | 20 | 20 | 20 |
+| 100 | Status page heartbeat | nested/12-nested-status-ping.json | 20 | 20 | 20 | 20 | 20 |
+
+## 28/100 Everything wrong
+
+File: 02-dirty-mess.json
+
+### Error handling 0/20
+
+- 'HTTP Request1' has no error branch, onError setting or continueOnFail.
+- 'Code' has no error branch, onError setting or continueOnFail.
 ...
 ```
+
+## Usage
+
+```bash
+n8n-audit workflows/                     # markdown report to stdout
+n8n-audit order-flow.json                # one file
+n8n-audit workflows/ --format html > report.html
+n8n-audit workflows/ --format json > report.json
+n8n-audit workflows/ --min-score 85      # stricter gate
+```
+
+To get the `n8n-audit` command, install from a clone with `npm install -g .`, or use the `npx` form above.
 
 ## Scoring
 
@@ -163,6 +180,13 @@ n8n-audit . --min-score 70                  # health report for humans
 
 Lint fails a build on rule violations. Audit scores what is already shipped and tells you what to fix first.
 
+## Limitations
+
+- The score is a review aid, not a verdict. It reads the export only; it does not run workflows or see how they behave with real data.
+- Fallible nodes come from a fixed list of node types (HTTP, code, databases, remote commands). Other nodes that can fail, such as most app nodes, are not counted in the error handling score.
+- Credential checks are pattern based. They find common secret shapes and secret-named parameters, not every possible secret.
+- Category weights are fixed in this version.
+
 ## Roadmap
 
 - Score diff between runs, to see whether a workflow got better or worse
@@ -171,6 +195,19 @@ Lint fails a build on rule violations. Audit scores what is already shipped and 
 - Score rollup across sub-workflow calls
 - Optional config file for category weights
 
+## Related tools
+
+Part of a small set of n8n tools by the same author:
+
+- [n8n-lint](https://github.com/lorenzespinosa/n8n-lint): static checks for one workflow export, built for CI.
+- [n8n-audit](https://github.com/lorenzespinosa/n8n-audit): scored health report for a folder of workflows (this repo).
+- [n8n-diff](https://github.com/lorenzespinosa/n8n-diff): what really changed between two workflow exports.
+- [n8n-antipatterns](https://github.com/lorenzespinosa/n8n-antipatterns): a cited catalog of common workflow mistakes, mapped to n8n-lint rules.
+
+## Support and contact
+
+Built and maintained by Lorenz Leslie Espinosa, IT systems and automation consultant. For help setting this up, a review of your workflows, or ongoing support, visit [lorenzespinosa.com](https://lorenzespinosa.com). Please leave client names and confidential details out of a first message.
+
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

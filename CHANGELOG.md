@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- CI workflow: the test suite runs on Node 24 for every push to `main` and every pull request.
+
+### Changed
+- README: a verified quick start with real sample output, why the tool exists, limitations, related tools, and support and contact. Install from GitHub; the `n8n-audit` name on the npm registry belongs to an unrelated package.
+
 ## [0.1.0] - 2026-11-07
 
 ### Added
