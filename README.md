@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/lorenzespinosa/n8n-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzespinosa/n8n-audit/actions/workflows/ci.yml)
 
-**Score every exported n8n workflow from 0 to 100 and see what to fix first.**
+Which workflows need attention first? Give n8n-audit a folder of exported workflows. It puts the lowest scores first and suggests fixes for each finding.
 
-**Why it exists:** a folder of workflow exports says little about which ones are fragile. n8n-audit reads them all and ranks them worst first, so a team knows where missing error handling, plaintext secrets, or dead nodes sit before something breaks.
+In the [sample report](#sample-report), the payments example scores **80/100 overall but 0/20 for error handling**. Before relying on that workflow, I'd check what happens if the payment request fails and who gets notified.
 
-Give it a workflow JSON file or a folder. It scores each workflow across five categories (error handling, credential hygiene, naming, complexity, hygiene) and prints a report with findings and one-line fixes. Markdown, HTML, or JSON. Zero runtime dependencies, Node.js standard library only, no network access, no n8n instance needed.
+The tool reads JSON files locally and writes Markdown, HTML or JSON. It checks the files without running your workflows or connecting to n8n.
+
+**[Try the release check](examples/README.md)** with `node examples/release-check.js`. The sample prints **HOLD** and exits with code 1. Compare it with a workflow that passes.
 
 ## Quick start
 
@@ -25,6 +27,8 @@ npx github:lorenzespinosa/n8n-audit workflows/
 ```
 
 Install from GitHub as shown. The `n8n-audit` name on the npm registry belongs to an unrelated package.
+
+### Sample report
 
 Sample output of the Quick start command (first lines; exit code `1` because one fixture scores below the default min score of 70):
 
@@ -206,7 +210,7 @@ Part of a small set of n8n tools by the same author:
 
 ## Support and contact
 
-Built and maintained by Lorenz Leslie Espinosa, IT systems and automation consultant. For help setting this up, a review of your workflows, or ongoing support, visit [lorenzespinosa.com](https://lorenzespinosa.com). Please leave client names and confidential details out of a first message.
+Built and maintained by Lorenz Leslie Espinosa, AI Automation Engineer. For help setting this up, a review of your workflows, or ongoing support, visit [lorenzespinosa.com](https://lorenzespinosa.com). Please leave client names and confidential details out of a first message.
 
 ## License
 
