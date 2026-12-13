@@ -11,13 +11,14 @@ export const DEFAULT_MIN_SCORE = 70;
 export const USAGE = `n8n-audit: scored health reports for exported n8n workflows
 
 Usage:
-  n8n-audit <file-or-directory> [--format md|html|json] [--min-score N]
+  n8n-audit <file-or-directory> [--format md|html|json] [--min-score N] [--below-threshold]
 
 Options:
-  --format <fmt>    Report format: md (default), html, json
-  --min-score <n>   Fail when a workflow scores below N. 0 to 100, default 70
-  --help, -h        Show this help
-  --version, -V     Show version
+  --format <fmt>     Report format: md (default), html, json
+  --min-score <n>    Fail when a workflow scores below N. 0 to 100, default 70
+  --below-threshold  Show only workflows scoring below --min-score
+  --help, -h         Show this help
+  --version, -V      Show version
 
 Exit codes:
   0  every workflow is at or above the min score
@@ -26,7 +27,7 @@ Exit codes:
 
 /**
  * Parse CLI arguments. Throws AuditError on anything invalid.
- * Returns { target, format, minScore }.
+ * Returns { target, format, minScore } plus any requested flags.
  */
 export function parseArgs(argv) {
   const parsed = { target: undefined, format: 'md', minScore: DEFAULT_MIN_SCORE };
@@ -40,6 +41,10 @@ export function parseArgs(argv) {
     }
     if (arg === '--version' || arg === '-V') {
       parsed.version = true;
+      continue;
+    }
+    if (arg === '--below-threshold') {
+      parsed.belowThreshold = true;
       continue;
     }
 
@@ -148,6 +153,10 @@ export function run(argv, out = process.stdout, err = process.stderr) {
     // not a clean bill of health
     err.write(`n8n-audit: scoring failed: ${error.message}\n`);
     return 2;
+  }
+
+  if (parsed.belowThreshold) {
+    report.workflows = report.workflows.filter((workflow) => !workflow.passed);
   }
 
   const render = parsed.format === 'html' ? renderHtml : parsed.format === 'json' ? renderJson : renderMarkdown;

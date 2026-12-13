@@ -73,6 +73,19 @@ n8n-audit workflows/ --min-score 85      # stricter gate
 
 To get the `n8n-audit` command, install from a clone with `npm install -g .`, or use the `npx` form above.
 
+### Show only workflows below the minimum
+
+Start with the three workflows that missed the cutoff, not all ten. Then lower the cutoff to the lowest score to see the empty list:
+
+```bash
+node bin/n8n-audit.js test/fixtures --min-score 80 --below-threshold
+node bin/n8n-audit.js test/fixtures --min-score 28 --below-threshold
+```
+
+At 80 the report lists scores 28, 76 and 76 and exits `1`. A score of exactly 80 passes. At 28 it exits `0` and reports no scores below 28. Both runs still show two skipped files. Check those separately: a passing score says nothing about a file the tool could not audit.
+
+The filter works in Markdown, HTML and JSON. It changes the list, not the scan totals, skipped files or exit code.
+
 ## Scoring
 
 Each category is worth 0 to 20 points. The overall score is the sum.
