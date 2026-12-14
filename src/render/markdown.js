@@ -25,6 +25,10 @@ export function renderMarkdown(report) {
   );
   lines.push('');
 
+  if (summary.workflowsAudited > 0 && report.workflows.length === 0) {
+    lines.push(`No audited workflows scored below ${report.minScore}.`, '');
+  }
+
   if (report.workflows.length > 0) {
     lines.push('| Score | Workflow | File | Error | Cred | Naming | Cmplx | Hygiene |');
     lines.push('| ----- | -------- | ---- | ----- | ---- | ------ | ----- | ------- |');

@@ -80,6 +80,7 @@ test('help exits 0', () => {
     assert.equal(result.status, 0);
     assert.ok(result.stdout.includes('--format'));
     assert.ok(result.stdout.includes('--min-score'));
+    assert.ok(result.stdout.includes('--below-threshold'));
   }
 });
 
@@ -126,6 +127,57 @@ test('--format=json emits parseable JSON with the right exit code', () => {
   const parsed = JSON.parse(result.stdout);
   assert.equal(parsed.summary.workflowsAudited, 10);
   assert.equal(parsed.workflows[0].file, '02-dirty-mess.json');
+});
+
+test('--below-threshold lists only scores below the minimum and keeps the full scan summary', () => {
+  const args = [FIXTURES_DIR, '--format=json', '--min-score', '80'];
+  const full = JSON.parse(runCli(args).stdout);
+  const result = runCli([...args, '--below-threshold']);
+  assert.equal(result.status, 1, result.stderr);
+  const filtered = JSON.parse(result.stdout);
+  assert.equal(full.workflows.length, 10);
+  assert.deepEqual(filtered.summary, full.summary);
+  assert.deepEqual(filtered.skipped, full.skipped);
+  assert.deepEqual(filtered.workflows, full.workflows.filter((workflow) => workflow.score < 80));
+});
+
+test('--below-threshold hides passing workflows in Markdown and HTML at the default minimum', () => {
+  for (const format of ['md', 'html']) {
+    const result = runCli(['--below-threshold', FIXTURES_DIR, '--format', format]);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /Min score 70, 1 below/);
+    assert.ok(result.stdout.includes('Everything wrong'));
+    assert.ok(!result.stdout.includes('Legacy CRM export'));
+    assert.ok(result.stdout.includes('11-broken.json: invalid JSON'));
+  }
+});
+
+test('--below-threshold returns an empty list when the lowest score equals the minimum', () => {
+  const result = runCli([FIXTURES_DIR, '--min-score=28', '--below-threshold', '--format=json']);
+  assert.equal(result.status, 0);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.summary.workflowsAudited, 10);
+  assert.equal(report.summary.belowMinScore, 0);
+  assert.deepEqual(report.workflows, []);
+});
+
+test('a filtered report distinguishes an empty shortlist from an empty scan', () => {
+  for (const format of ['md', 'html']) {
+    const result = runCli([FIXTURES_DIR, '--min-score=28', '--below-threshold', '--format', format]);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /No audited workflows scored below 28/);
+    assert.ok(result.stdout.includes('11-broken.json: invalid JSON'));
+  }
+});
+
+test('--below-threshold preserves missing input and invalid file errors', () => {
+  const missing = runCli(['--below-threshold']);
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /missing <file-or-directory>/);
+  const broken = runCli([join(FIXTURES_DIR, '11-broken.json'), '--below-threshold']);
+  assert.equal(broken.status, 2);
+  assert.match(broken.stderr, /not valid JSON/);
+  assert.equal(broken.stdout, '');
 });
 
 test('--format=html works with an inline value', () => {

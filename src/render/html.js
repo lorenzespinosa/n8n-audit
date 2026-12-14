@@ -63,6 +63,10 @@ export function renderHtml(report) {
       `${summary.belowMinScore} below.</p>`
   );
 
+  if (summary.workflowsAudited > 0 && report.workflows.length === 0) {
+    parts.push(`<p>No audited workflows scored below ${report.minScore}.</p>`);
+  }
+
   if (report.workflows.length > 0) {
     parts.push('<table>');
     parts.push('<thead><tr><th>Score</th><th>Workflow</th><th>File</th>');
