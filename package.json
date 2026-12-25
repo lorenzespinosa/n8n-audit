@@ -1,6 +1,6 @@
 {
-  "name": "@lorenzespinosa/n8n-audit",
-  "version": "0.2.0",
+  "name": "n8n-audit",
+  "version": "0.1.0",
   "description": "Scored health report generator for exported n8n workflow JSON files",
   "type": "module",
   "bin": {
@@ -33,12 +33,5 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lorenzespinosa/n8n-audit.git"
-  },
-  "homepage": "https://github.com/lorenzespinosa/n8n-audit#readme",
-  "bugs": {
-    "url": "https://github.com/lorenzespinosa/n8n-audit/issues"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

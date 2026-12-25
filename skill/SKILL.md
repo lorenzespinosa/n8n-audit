@@ -10,7 +10,7 @@ A CLI that reads exported n8n workflow JSON and produces a scored health report.
 ## Run
 
 ```bash
-npx @lorenzespinosa/n8n-audit <file-or-directory> [--format md|html|json] [--min-score N]
+npx github:lorenzespinosa/n8n-audit <file-or-directory> [--format md|html|json] [--min-score N]
 ```
 
 Examples:
