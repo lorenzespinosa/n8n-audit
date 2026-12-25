@@ -4,16 +4,13 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-25
-
 ### Added
-- First release on the npm registry, as `@lorenzespinosa/n8n-audit`: `npx @lorenzespinosa/n8n-audit` and `npm install -g @lorenzespinosa/n8n-audit`. The command is still `n8n-audit`.
 - `--below-threshold` lists only the workflows below the minimum score. Scan totals, skipped files and the exit code stay the same.
 - `examples/release-check.js` shows why a passing score can still hold a release.
 - CI workflow: the test suite runs on Node 24 for every push to `main` and every pull request.
 
 ### Changed
-- README: a verified quick start with real sample output, why the tool exists, limitations, related tools, and support and contact.
+- README: a verified quick start with real sample output, why the tool exists, limitations, related tools, and support and contact. Install from GitHub; the `n8n-audit` name on the npm registry belongs to an unrelated package.
 
 ## [0.1.0] - 2026-11-07
 
