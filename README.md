@@ -12,7 +12,7 @@ The tool reads JSON files locally and writes Markdown, HTML or JSON. It checks t
 
 ## Quick start
 
-Needs Node.js 24 or newer and git.
+Needs Node.js 24 or newer.
 
 ```bash
 git clone https://github.com/lorenzespinosa/n8n-audit.git
@@ -23,10 +23,12 @@ node bin/n8n-audit.js test/fixtures
 To audit your own exports without cloning:
 
 ```bash
-npx github:lorenzespinosa/n8n-audit workflows/
+npx @lorenzespinosa/n8n-audit workflows/
 ```
 
-Install from GitHub as shown. The `n8n-audit` name on the npm registry belongs to an unrelated package.
+The npm package `n8n-audit`, without `@lorenzespinosa/`, is an unrelated project.
+
+To try changes that are not released yet, use `npx github:lorenzespinosa/n8n-audit`.
 
 ### Sample report
 
@@ -71,7 +73,7 @@ n8n-audit workflows/ --format json > report.json
 n8n-audit workflows/ --min-score 85      # stricter gate
 ```
 
-To get the `n8n-audit` command, install from a clone with `npm install -g .`, or use the `npx` form above.
+To get the `n8n-audit` command, run `npm install -g @lorenzespinosa/n8n-audit`, or use the `npx` form above.
 
 ### Show only workflows below the minimum
 
@@ -135,7 +137,7 @@ Example finding: `'Old draft step' is not connected to anything.`
 ```json
 {
   "tool": "n8n-audit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "generatedAt": "2026-11-07T12:00:00.000Z",
   "root": "workflows/",
   "minScore": 70,
@@ -191,8 +193,8 @@ The default min score is 70. The check is inclusive: a workflow scoring exactly 
 Run both:
 
 ```bash
-npx github:lorenzespinosa/n8n-lint .        # block bad patterns in CI
-n8n-audit . --min-score 70                  # health report for humans
+npx @lorenzespinosa/n8n-lint .                   # block bad patterns in CI
+npx @lorenzespinosa/n8n-audit . --min-score 70   # health report for humans
 ```
 
 Lint fails a build on rule violations. Audit scores what is already shipped and tells you what to fix first.
